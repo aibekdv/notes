@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/note_model.dart';
-import '../theme/app_colors.dart';
+import 'package:notes/src/features/notes/domain/note_model.dart';
+import 'package:notes/src/theme/app_colors.dart';
 
 class NoteCardWidget extends StatelessWidget {
   const NoteCardWidget({

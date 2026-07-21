@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/category_model.dart';
-import '../theme/app_colors.dart';
+import 'package:notes/src/features/notes/domain/category_model.dart';
+import 'package:notes/src/theme/app_colors.dart';
 
 class CategoryTile extends StatelessWidget {
   const CategoryTile({

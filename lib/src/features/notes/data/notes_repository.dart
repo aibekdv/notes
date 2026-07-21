@@ -1,10 +1,15 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
 
-import '../models/note_model.dart';
+import 'package:notes/src/features/notes/domain/note_model.dart';
 
-class NoteService {
-  NoteService(this._box) {
+/// Data Layer — Notes repository.
+///
+/// The single source of truth for notes. Wraps the Hive box (the data
+/// source) and converts the stored JSON maps (DTOs) into [NoteModel]s.
+class NotesRepository {
+  NotesRepository(this._box) {
     if (_box.isEmpty) {
       for (final note in _seed) {
         _box.put(note.id, note.toJson());
@@ -82,3 +87,12 @@ class NoteService {
     return NoteModel.fromJson(Map<String, dynamic>.from(value as Map));
   }
 }
+
+/// Overridden in `main()` with the opened Hive box.
+final notesBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('notesBoxProvider must be overridden in main()');
+});
+
+final notesRepositoryProvider = Provider<NotesRepository>((ref) {
+  return NotesRepository(ref.watch(notesBoxProvider));
+});

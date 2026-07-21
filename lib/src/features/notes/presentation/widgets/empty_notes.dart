@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:notes/theme/app_colors.dart';
+import 'package:notes/src/theme/app_colors.dart';
 
 class EmptyNotesWidget extends StatelessWidget {
   const EmptyNotesWidget({super.key});

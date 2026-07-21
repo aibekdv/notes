@@ -1,5 +1,5 @@
-import '../models/category_model.dart';
-import '../models/note_model.dart';
+import 'package:notes/src/features/notes/domain/category_model.dart';
+import 'package:notes/src/features/notes/domain/note_model.dart';
 
 class NotesState {
   const NotesState({

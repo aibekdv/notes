@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../blocs/notes_bloc.dart';
-import '../../models/category_model.dart';
-import '../../models/note_model.dart';
-import '../../theme/app_colors.dart';
-import '../../widgets/category_field.dart';
-import '../../widgets/category_picker_sheet.dart';
-import '../../widgets/circle_icon_button.dart';
-import '../../widgets/confirm_dialog.dart';
+import 'package:notes/src/features/notes/domain/category_model.dart';
+import 'package:notes/src/features/notes/domain/note_model.dart';
+import 'package:notes/src/features/notes/presentation/controllers/notes_controller.dart';
+import 'package:notes/src/theme/app_colors.dart';
+import 'package:notes/src/features/notes/presentation/widgets/category_field.dart';
+import 'package:notes/src/features/notes/presentation/widgets/category_picker_sheet.dart';
+import 'package:notes/src/features/notes/presentation/widgets/circle_icon_button.dart';
+import 'package:notes/src/features/notes/presentation/widgets/confirm_dialog.dart';
 
-class CreateNotePage extends StatefulWidget {
+class CreateNotePage extends ConsumerStatefulWidget {
   const CreateNotePage({super.key, this.note});
 
   final NoteModel? note;
 
   @override
-  State<CreateNotePage> createState() => _CreateNotePageState();
+  ConsumerState<CreateNotePage> createState() => _CreateNotePageState();
 }
 
-class _CreateNotePageState extends State<CreateNotePage> {
+class _CreateNotePageState extends ConsumerState<CreateNotePage> {
   final _titleController = TextEditingController();
   final _contentController = TextEditingController();
   late String _categoryId;
@@ -31,7 +31,7 @@ class _CreateNotePageState extends State<CreateNotePage> {
     super.initState();
     _titleController.text = widget.note?.title ?? '';
     _contentController.text = widget.note?.content ?? '';
-    final categories = context.read<NotesBloc>().state.categories;
+    final categories = ref.read(notesControllerProvider).categories;
     _categoryId =
         widget.note?.categoryId ??
         (categories.isNotEmpty ? categories.first.id : '');
@@ -61,21 +61,23 @@ class _CreateNotePageState extends State<CreateNotePage> {
               content: _contentController.text.trim(),
               categoryId: _categoryId,
             );
-    context.read<NotesBloc>().add(NoteSaved(note, isEditing: _isEditing));
+    ref
+        .read(notesControllerProvider.notifier)
+        .saveNote(note, isEditing: _isEditing);
     Navigator.pop(context);
   }
 
   Future<void> _delete() async {
     final note = widget.note;
     if (note == null) return;
-    final bloc = context.read<NotesBloc>();
+    final controller = ref.read(notesControllerProvider.notifier);
     final confirmed = await showConfirmDialog(
       context,
       title: 'Удалить заметку?',
       message: 'Действие нельзя отменить. Заметка будет удалена навсегда.',
     );
     if (!confirmed) return;
-    bloc.add(NoteDeleted(note));
+    controller.deleteNote(note);
     if (mounted) Navigator.pop(context);
   }
 
@@ -91,7 +93,7 @@ class _CreateNotePageState extends State<CreateNotePage> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = context.watch<NotesBloc>().state.categories;
+    final categories = ref.watch(notesControllerProvider).categories;
     final categoryName = categories
         .firstWhere(
           (c) => c.id == _categoryId,

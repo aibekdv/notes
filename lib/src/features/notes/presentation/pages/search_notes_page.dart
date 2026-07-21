@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../blocs/notes_bloc.dart';
-import '../../models/note_model.dart';
-import '../../theme/app_colors.dart';
-import '../../utils/date_format.dart';
-import '../../widgets/note_widget.dart';
-import '../detail/note_detail_page.dart';
+import 'package:notes/src/features/notes/domain/note_model.dart';
+import 'package:notes/src/features/notes/presentation/controllers/notes_controller.dart';
+import 'package:notes/src/theme/app_colors.dart';
+import 'package:notes/src/utils/date_format.dart';
+import 'package:notes/src/features/notes/presentation/widgets/note_widget.dart';
+import 'note_detail_page.dart';
 
-class SearchNotesPage extends StatefulWidget {
+class SearchNotesPage extends ConsumerStatefulWidget {
   const SearchNotesPage({super.key});
 
   @override
-  State<SearchNotesPage> createState() => _SearchNotesPageState();
+  ConsumerState<SearchNotesPage> createState() => _SearchNotesPageState();
 }
 
-class _SearchNotesPageState extends State<SearchNotesPage> {
+class _SearchNotesPageState extends ConsumerState<SearchNotesPage> {
   final _controller = TextEditingController();
   String _query = '';
 
@@ -27,7 +27,7 @@ class _SearchNotesPageState extends State<SearchNotesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<NotesBloc>().state;
+    final state = ref.watch(notesControllerProvider);
     final query = _query.trim().toLowerCase();
     final results = query.isEmpty
         ? const <NoteModel>[]
